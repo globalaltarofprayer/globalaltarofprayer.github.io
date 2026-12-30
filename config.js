@@ -2,7 +2,7 @@
 export const LINKS={WhatsApp:'',Facebook:'',YouTube:'',TikTok:'',Instagram:'',Telegram:''};
 // true once GAP's online database is connected. While false, the sections that people share stay hidden.
 export const COMMUNITY=false;
-export const APP_URL='';            // the app's web address, printed on every shared picture
+export const APP_URL='globalaltarofprayer.github.io';            // the app's web address, printed on every shared picture
 export const EMAIL='ugondukubaministries@gmail.com';
 // Prayer points written to match the day's devotion. Other days use that devotion's own prayer.
 export const PRAYERS={

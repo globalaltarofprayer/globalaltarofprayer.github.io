@@ -29,7 +29,7 @@ async function show(id,make){const slot=$(id);if(!slot)return;const turn=shown;t
 async function share(c,name,text){
   if(!c)return toast('The picture is still being prepared.');
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92)),file=new File([blob],name+'.jpg',{type:'image/jpeg'});
-  if(APP_URL)text+='\n\n'+APP_URL;
+  if(APP_URL)text+='\n\nhttps://'+APP_URL;
   if(navigator.canShare?.({files:[file]}))try{await navigator.share({files:[file],text});return}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text)}catch{}
   const dl=window.claude?.use?await claude.use('downloads'):null;
@@ -45,6 +45,13 @@ const val=i=>$(i).type==='checkbox'?$(i).checked:$(i).value.trim();
 const clear=(...a)=>a.forEach(i=>delete drafts[i]);
 const refLink=r=>{const m=r.match(/^(.+?) (\d+):?(\d+)?/);return m?{b:m[1]==='Psalm'?'Psalms':m[1],c:+m[2],v:+m[3]||0}:null};
 
+// Install button: uses the phone's own install box when it offers one, otherwise shows the steps
+let askInstall=null;const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const HOSTED=/github\.io$|netlify\.app$|pages\.dev$/.test(location.hostname);
+const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const installBar=()=>!HOSTED||installed()||store.get('noinstall',0)>Date.now()-6048e5?'':`<section class="install" aria-label="Install the app"><img src="icon-192.png" alt=""><div><strong>Install the GAP app</strong><span>Free. Opens from your home screen.</span></div><button class="gold" data-a="install">Install</button><button class="x" data-a="noinstall" aria-label="Not now">×</button><div id="isteps" hidden></div></section>`;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e});
+addEventListener('appinstalled',()=>{askInstall=null;document.querySelector('.install')?.remove();toast('GAP is installed. Look for it on your home screen.')});
 const SHARED=['wall','watch','testimonies','chat','join','desk'],open_=h=>COMMUNITY||!SHARED.includes(h);
 const social=()=>`<section class="links">${Object.entries(LINKS).map(([n,u])=>/^https:\/\//.test(u)?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${n}<span aria-hidden="true">›</span></a>`:`<span class="btn off" style="width:100%;justify-content:space-between;margin-bottom:10px">${n}<span class="small">Link coming</span></span>`).join('')}<p>Email: <strong style="overflow-wrap:anywhere">${EMAIL}</strong></p></section>`;
 const icon=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
@@ -54,7 +61,7 @@ const figure=(i,l,alt)=>`<figure><div class="wait" id="${i}" data-alt="${esc(alt
 
 const myNation=()=>{const n=store.get('nation','');return NATIONS.includes(n)?n:''};
 const V={
-home(){const d=day();main.innerHTML=`<section class="grid" aria-label="Open a section">${MENU.filter(x=>open_(x[0])).map(([h,n,p])=>`<a href="#${h}">${icon(p)}<span>${n}</span></a>`).join('')}</section>
+home(){const d=day();main.innerHTML=`${installBar()}<section class="grid" aria-label="Open a section">${MENU.filter(x=>open_(x[0])).map(([h,n,p])=>`<a href="#${h}">${icon(p)}<span>${n}</span></a>`).join('')}</section>
 <section>${dateBar(d,offset?'Earlier word':'Today at the altar')}
 <div class="pics" tabindex="0" aria-label="Today’s pictures">${figure('c1','declaration',`Daily declaration: ${d.declaration}`)}${figure('c2','prayers',`${d.head} ${d.theme}: ${d.prayers.join(' ')}`)}${figure('c4','your nation',`Pray for ${myNation()||'your nation'}: ${pointsFor(d.date).join(' ')}`)}</div></section>
 <section class="band"><p class="small" style="color:#f3cf72;font-weight:700;margin-bottom:6px">Today’s devotion</p><h2>${esc(d.title)}</h2><p class="verse">“${esc(d.verse)}”<br><span style="color:#f3cf72;font-size:16px">${esc(d.ref)}</span></p><p>${esc(d.quote)}</p><a class="btn gold" href="#devotion">Read the full devotion</a></section>
@@ -145,6 +152,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,a')
   else if(a.cdel){store.set('chat',store.get('chat',[]).filter(x=>x.id!==a.cdel));route(false)}
   else if(a.q!=null){const q=Q.q[Q.i];if(q.done==null){q.done=+a.q;if(q.opts[q.done]===q.ans)Q.score++;route(false)}}
   else if(a.a==='nq'){Q.i++;route()}else if(a.a==='again'){Q=null;route()}
+  else if(a.a==='install'){if(askInstall){const p=askInstall;askInstall=null;p.prompt();const c=await p.userChoice;if(c.outcome!=='accepted')toast('You can install it any time from here.')}else{const x=$('isteps');x.hidden=false;x.innerHTML=iOS?'<p>1. Tap the <strong>Share</strong> button of your browser.<br>2. Tap <strong>Add to Home Screen</strong>.<br>3. Tap <strong>Add</strong>.</p>':'<p>1. Tap the three dots <strong>⋮</strong> at the top of Chrome.<br>2. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br>3. Tap <strong>Install</strong>.</p>'}}
+  else if(a.a==='noinstall'){store.set('noinstall',Date.now());b.closest('.install').remove()}
   else if(a.a==='back'){offset--;route()}else if(a.a==='next'){offset++;route()}
   else if(a.a==='pc'||a.a==='nc'){const s=store.get('bible',{v:'bsb',b:42,c:3}),B=await loadBible(s.v);if(a.a==='nc'){if(s.c<B[s.b][1].length)s.c++;else{s.b++;s.c=1}}else if(s.c>1)s.c--;else{s.b--;s.c=B[s.b][1].length}store.set('bible',s);route()}
   else if(a.a==='copy'){try{await navigator.clipboard.writeText($('ux').textContent);toast('Copied.')}catch{toast('Press and hold the text to copy it.')}}

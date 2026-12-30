@@ -1,8 +1,9 @@
 // GAP settings. Fill in a link and its button switches on by itself.
-export const LINKS={WhatsApp:'',Facebook:'',YouTube:'',TikTok:'',Instagram:'',Telegram:''};
-// true once GAP's online database is connected. While false, the sections that people share stay hidden.
+export const LINKS={'WhatsApp group':'',Facebook:'',YouTube:'',TikTok:'',Instagram:'',Telegram:''};
+// false: requests, testimonies and membership go to GAP's leader on WhatsApp. true: needs an online database.
 export const COMMUNITY=false;
 export const APP_URL='globalaltarofprayer.github.io';            // the app's web address, printed on every shared picture
+export const PHONE='+234 803 371 4484';  // calls and WhatsApp
 export const EMAIL='ugondukubaministries@gmail.com';
 // Prayer points written to match the day's devotion. Other days use that devotion's own prayer.
 export const PRAYERS={

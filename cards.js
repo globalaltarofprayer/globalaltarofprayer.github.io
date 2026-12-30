@@ -6,7 +6,7 @@ function wrap(x,t,w){const out=[];for(const p of String(t).split('\n')){let l=''
 // Largest size at which the words fit the box
 function fit(x,t,font,w,h,max,min,lh){for(let s=max;;s-=2){x.font=font(s);const L=wrap(x,t,w);if(s<=min||(L.length*s*lh<=h&&L.every(l=>x.measureText(l).width<=w)))return{s,L}}}
 async function base(){
-  await Promise.all([`700 40px ${SERIF}`,`italic 600 40px ${SERIF}`,`800 40px ${SANS}`,`600 40px ${SANS}`].map(f=>document.fonts.load(f).catch(()=>{})));
+  await Promise.all(['400 90px "Great Vibes"',`700 40px ${SERIF}`,`italic 600 40px ${SERIF}`,`800 40px ${SANS}`,`600 40px ${SANS}`].map(f=>document.fonts.load(f).catch(()=>{})));
   const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');x.textAlign='center';return[c,x]}
 async function footer(x,top,url){
   const h=1350-top;x.fillStyle='#fff';x.fillRect(0,top,1080,h);x.fillStyle=GOLD;x.fillRect(0,top,1080,6);
@@ -15,13 +15,18 @@ async function footer(x,top,url){
   let s=64;do x.font=`800 ${s}px ${SANS}`;while(x.measureText('GLOBAL ALTAR OF PRAYER').width>w&&s--);
   x.fillText('GLOBAL ALTAR OF PRAYER',l,m+(url?-12:2));x.fillStyle='#8a6414';x.font=`600 32px ${SANS}`;x.fillText('GAP  |  Prayer changes things',l,m+(url?38:52));
   if(url){x.fillStyle=NAVY;x.font=`600 27px ${SANS}`;x.fillText(url,l,m+80)}x.textAlign='center'}
-export async function declarationCard({text,ref,url}){
+export async function declarationCard({rhema,ref,word,url}){
   const[c,x]=await base();x.drawImage(await load('plate-declaration.jpg'),0,0);
-  const cx=808,w=440;x.fillStyle='#fff';x.font=`700 33px ${SERIF}`;x.fillText('DAILY DECLARATION',cx,176);x.fillRect(cx-170,198,340,3);
-  const f=fit(x,text,s=>`700 ${s}px ${SERIF}`,w,560,66,34,1.18),H=f.L.length*f.s*1.18;x.font=`700 ${f.s}px ${SERIF}`;
-  f.L.forEach((l,i)=>x.fillText(l,cx,225+(570-H)/2+f.s*.9+i*f.s*1.18));
-  x.fillStyle='#f3cf72';x.font=`700 40px ${SERIF}`;x.fillText('In Jesus’ name.',cx,846);
-  x.fillStyle='#fff';x.fillRect(cx-150,872,300,3);x.font=`italic 600 36px ${SERIF}`;x.fillText(ref,cx,925);
+  const cx=808,w=440;const gold=x.createLinearGradient(0,130,0,290);gold.addColorStop(0,'#fff3c4');gold.addColorStop(.5,'#f3cf72');gold.addColorStop(1,'#d09a2c');
+  x.fillStyle=gold;x.font='400 84px "Great Vibes",cursive';x.fillText('Today’s',cx,194);
+  let rs=66;do x.font=`700 ${rs}px ${SERIF}`;while(x.measureText('RHEMA WORD').width>430&&rs--);x.fillText('RHEMA WORD',cx,274);
+  x.fillRect(cx-175,302,150,3);x.fillRect(cx+25,302,150,3);x.save();x.translate(cx,303);x.rotate(Math.PI/4);x.fillRect(-8,-8,16,16);x.restore();
+  // 1. the Rhema Word, 2. its scripture, 3. the short prophetic word, 4. Amen
+  const put=(t,font,max,min,lh,top,h)=>{const q=fit(x,t,font,w,h,max,min,lh),H=q.L.length*q.s*lh;x.font=font(q.s);q.L.forEach((l,i)=>x.fillText(l,cx,top+(h-H)/2+q.s*.86+i*q.s*lh))};
+  x.fillStyle='#fff';put(rhema,s=>`700 ${s}px ${SERIF}`,54,30,1.2,322,330);
+  x.fillStyle='#f3cf72';x.font=`italic 600 34px ${SERIF}`;x.fillText(ref,cx,692);x.fillStyle='rgba(243,207,114,.55)';x.fillRect(cx-110,714,220,2);
+  x.fillStyle='#fff';put(word,s=>`italic 600 ${s}px ${SERIF}`,31,22,1.28,728,150);
+  x.fillStyle=gold;const ag=x.createLinearGradient(0,880,0,945);ag.addColorStop(0,'#fff3c4');ag.addColorStop(1,'#d9a53a');x.fillStyle=ag;x.font=`700 42px ${SERIF}`;x.fillText('Amen.',cx,928);
   x.fillStyle=NAVY;x.fillRect(0,1062,1080,100);x.font=`700 37px ${SERIF}`;x.fillStyle='#fff';x.fillText('Rev’d Canon Ugochukwu Onesimus Ndukuba',540,1124);
   await footer(x,1158,url);return c}
 export async function prayersCard({head='PRAYERS FOR',theme,prayers,url}){

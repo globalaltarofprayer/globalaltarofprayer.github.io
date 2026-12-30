@@ -4,6 +4,8 @@ export const LINKS={'WhatsApp group':'',Facebook:'',YouTube:'',TikTok:'',Instagr
 export const COMMUNITY=false;
 export const APP_URL='globalaltarofprayer.github.io';            // the app's web address, printed on every shared picture
 export const PHONE='+234 803 371 4484';  // calls and WhatsApp
+// Address of the Cloudflare Worker that keeps the convener's posts. Empty hides the section.
+export const POSTS_API='https://gap-posts.davidblessing979.workers.dev';
 export const EMAIL='ugondukubaministries@gmail.com';
 // Prayer points written to match the day's devotion. Other days use that devotion's own prayer.
 export const PRAYERS={
